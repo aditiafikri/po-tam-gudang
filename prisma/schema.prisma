@@ -1,0 +1,301 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           Int       @id @default(autoincrement())
+  username     String    @unique
+  email        String    @unique
+  passwordHash String    @map("password_hash")
+  fullName     String    @map("full_name")
+  role         String    @default("ADMIN_GUDANG") // SUPER_ADMIN, ADMIN_GUDANG, FOREMAN, MANAGEMENT
+  isActive     Boolean   @default(true) @map("is_active")
+  lastLoginAt  DateTime? @map("last_login_at")
+  createdAt    DateTime  @default(now()) @map("created_at")
+  updatedAt    DateTime  @updatedAt @map("updated_at")
+
+  stockIns        StockIn[]
+  stockOuts       StockOut[]
+  opnamesCreated  StockOpname[] @relation("OpnameCreator")
+  opnamesApproved StockOpname[] @relation("OpnameApprover")
+  activityLogs    ActivityLog[]
+
+  @@map("users")
+}
+
+model Armada {
+  id        Int      @id @default(autoincrement())
+  code      String   @unique
+  fleetName String   @map("fleet_name")
+  plateNo   String?  @map("plate_no")
+  busType   String?  @map("bus_type")
+  division  String?
+  picName   String?  @map("pic_name")
+  phone     String?
+  notes     String?  @db.Text
+  isActive  Boolean  @default(true) @map("is_active")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  stockOuts StockOut[]
+
+  @@map("armada")
+}
+
+model Employee {
+  id        Int      @id @default(autoincrement())
+  code      String   @unique
+  fullName  String   @map("full_name")
+  nik       String?
+  position  String
+  division  String
+  phone     String?
+  isActive  Boolean  @default(true) @map("is_active")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  stockOuts StockOut[]
+
+  @@map("employees")
+}
+
+model Category {
+  id          Int      @id @default(autoincrement())
+  name        String   @unique
+  codePrefix  String   @map("code_prefix")
+  description String?  @db.Text
+  isActive    Boolean  @default(true) @map("is_active")
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  items Item[]
+
+  @@map("categories")
+}
+
+model Item {
+  id             Int      @id @default(autoincrement())
+  code           String   @unique
+  name           String
+  categoryId     Int      @map("category_id")
+  brand          String?
+  specification  String?  @db.Text
+  unit           String   @default("pcs")
+  minStock       Int      @default(5) @map("min_stock")
+  rackLocation   String?  @map("rack_location")
+  lastSourceName String?  @map("last_source_name")
+  unitPrice      Float?   @map("unit_price")
+  isActive       Boolean  @default(true) @map("is_active")
+  createdAt      DateTime @default(now()) @map("created_at")
+  updatedAt      DateTime @updatedAt @map("updated_at")
+
+  category      Category            @relation(fields: [categoryId], references: [id])
+  stockBalance  StockBalance?
+  stockIns      StockIn[]
+  stockOuts     StockOut[]
+  opnameDetails StockOpnameDetail[]
+
+  @@index([categoryId])
+  @@index([name])
+  @@map("items")
+}
+
+model StockBalance {
+  id        Int      @id @default(autoincrement())
+  itemId    Int      @unique @map("item_id")
+  quantity  Int      @default(0)
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  item Item @relation(fields: [itemId], references: [id], onDelete: Cascade)
+
+  @@map("stock_balances")
+}
+
+model Supplier {
+  id            Int      @id @default(autoincrement())
+  name          String
+  contactPerson String?  @map("contact_person")
+  phone         String?
+  email         String?
+  address       String?  @db.Text
+  notes         String?  @db.Text
+  isActive      Boolean  @default(true) @map("is_active")
+  createdAt     DateTime @default(now()) @map("created_at")
+  updatedAt     DateTime @updatedAt @map("updated_at")
+
+  stockSources StockSource[]
+
+  @@map("suppliers")
+}
+
+model StockSource {
+  id            Int      @id @default(autoincrement())
+  code          String   @unique
+  name          String
+  sourceType    String   @map("source_type")
+  supplierId    Int?     @map("supplier_id")
+  supplierName  String?  @map("supplier_name")
+  address       String?  @db.Text
+  contactNumber String?  @map("contact_number")
+  notes         String?  @db.Text
+  isActive      Boolean  @default(true) @map("is_active")
+  createdAt     DateTime @default(now()) @map("created_at")
+  updatedAt     DateTime @updatedAt @map("updated_at")
+
+  supplier Supplier? @relation(fields: [supplierId], references: [id])
+  stockIns StockIn[]
+
+  @@map("stock_sources")
+}
+
+model StockIn {
+  id             Int      @id @default(autoincrement())
+  transactionNo  String   @unique @map("transaction_no")
+  date           DateTime
+  itemId         Int      @map("item_id")
+  quantity       Int
+  unit           String
+  sourceId       Int?     @map("source_id")
+  sourceName     String?  @map("source_name")
+  supplierName   String?  @map("supplier_name")
+  invoiceNo      String?  @map("invoice_no")
+  unitPrice      Float?   @map("unit_price")
+  receiverName   String   @map("receiver_name")
+  notes          String?  @db.Text
+  attachmentPath String?  @map("attachment_path")
+  idempotencyKey String?  @unique @map("idempotency_key")
+  createdById    Int      @map("created_by_id")
+  createdAt      DateTime @default(now()) @map("created_at")
+
+  item      Item         @relation(fields: [itemId], references: [id])
+  source    StockSource? @relation(fields: [sourceId], references: [id])
+  createdBy User         @relation(fields: [createdById], references: [id])
+
+  @@index([date])
+  @@index([itemId])
+  @@index([sourceId])
+  @@map("stock_in")
+}
+
+model StockOut {
+  id              Int      @id @default(autoincrement())
+  transactionNo   String   @unique @map("transaction_no")
+  date            DateTime
+  itemId          Int      @map("item_id")
+  quantity        Int
+  unit            String
+  armadaId        Int?     @map("armada_id")
+  employeeId      Int?     @map("employee_id")
+  takerName       String   @map("taker_name")
+  takerPosition   String?  @map("taker_position")
+  division        String?
+  busUnitNo       String?  @map("bus_unit_no")
+  purpose         String
+  handoverOfficer String   @map("handover_officer")
+  notes           String?  @db.Text
+  attachmentPath  String?  @map("attachment_path")
+  idempotencyKey  String?  @unique @map("idempotency_key")
+  createdById     Int      @map("created_by_id")
+  createdAt       DateTime @default(now()) @map("created_at")
+
+  item      Item      @relation(fields: [itemId], references: [id])
+  armada    Armada?   @relation(fields: [armadaId], references: [id])
+  employee  Employee? @relation(fields: [employeeId], references: [id])
+  createdBy User      @relation(fields: [createdById], references: [id])
+
+  @@index([date])
+  @@index([itemId])
+  @@index([armadaId])
+  @@index([employeeId])
+  @@index([busUnitNo])
+  @@map("stock_out")
+}
+
+model StockOpname {
+  id            Int       @id @default(autoincrement())
+  opnameNo      String    @unique @map("opname_no")
+  periodName    String    @map("period_name")
+  opnameDate    DateTime  @map("opname_date")
+  inspectorName String    @map("inspector_name")
+  status        String    @default("MENUNGGU_PERSETUJUAN") // DRAFT, MENUNGGU_PERSETUJUAN, DISETUJUI, DITOLAK
+  notes         String?   @db.Text
+  createdById   Int       @map("created_by_id")
+  approvedById  Int?      @map("approved_by_id")
+  approvedAt    DateTime? @map("approved_at")
+  approvalNotes String?   @map("approval_notes") @db.Text
+  createdAt     DateTime  @default(now()) @map("created_at")
+  updatedAt     DateTime  @updatedAt @map("updated_at")
+
+  createdBy  User                @relation("OpnameCreator", fields: [createdById], references: [id])
+  approvedBy User?               @relation("OpnameApprover", fields: [approvedById], references: [id])
+  details    StockOpnameDetail[]
+
+  @@index([opnameDate])
+  @@index([status])
+  @@map("stock_opname")
+}
+
+model StockOpnameDetail {
+  id            Int     @id @default(autoincrement())
+  opnameId      Int     @map("opname_id")
+  itemId        Int     @map("item_id")
+  systemStock   Int     @map("system_stock")
+  physicalStock Int     @map("physical_stock")
+  difference    Int
+  status        String  // SESUAI, KURANG, LEBIH
+  notes         String? @db.Text
+
+  opname StockOpname @relation(fields: [opnameId], references: [id], onDelete: Cascade)
+  item   Item        @relation(fields: [itemId], references: [id])
+
+  @@unique([opnameId, itemId])
+  @@map("stock_opname_details")
+}
+
+model ActivityLog {
+  id          Int      @id @default(autoincrement())
+  userId      Int?     @map("user_id")
+  userName    String   @map("user_name")
+  userRole    String   @map("user_role")
+  action      String
+  module      String
+  entityType  String?  @map("entity_type")
+  entityId    String?  @map("entity_id")
+  description String   @db.Text
+  metadata    String?  @db.Text
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  user User? @relation(fields: [userId], references: [id])
+
+  @@index([createdAt])
+  @@index([module])
+  @@map("activity_logs")
+}
+
+model CompanyProfile {
+  id              Int      @id @default(autoincrement())
+  companyName     String   @map("company_name")
+  operationalName String   @map("operational_name")
+  logoPath        String?  @map("logo_path")
+  address         String?  @db.Text
+  phone           String?
+  email           String?
+  website         String?
+  additionalInfo  String?  @map("additional_info") @db.Text
+  updatedAt       DateTime @updatedAt @map("updated_at")
+
+  @@map("company_profile")
+}
+
+model SystemSetting {
+  key       String   @id
+  value     String   @db.Text
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("system_settings")
+}

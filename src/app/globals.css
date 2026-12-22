@@ -1,0 +1,149 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes modalPop {
+  from {
+    opacity: 0;
+    transform: scale(0.96) translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes slideInRight {
+  from {
+    opacity: 0;
+    transform: translateX(24px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes tamMarquee {
+  0% {
+    transform: translateX(100%);
+  }
+  100% {
+    transform: translateX(-100%);
+  }
+}
+
+@layer utilities {
+  .animate-fade-in {
+    animation: fadeIn 0.22s ease-out both;
+  }
+  .animate-fade-in-up {
+    animation: fadeInUp 0.3s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+  .animate-modal-pop {
+    animation: modalPop 0.22s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+  .animate-slide-in-right {
+    animation: slideInRight 0.26s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+  .animate-marquee {
+    display: inline-block;
+    white-space: nowrap;
+    animation: tamMarquee 22s linear infinite;
+  }
+  .animate-marquee:hover {
+    animation-play-state: paused;
+  }
+}
+
+@layer base {
+  body {
+    @apply text-[#2A1D13] antialiased selection:bg-[#CFA276]/40 selection:text-[#3C2414];
+    background-color: #EBDDCC;
+  }
+}
+
+/* Heritage PO TAM Warm Patterned Canvas */
+.tam-canvas {
+  background-color: #EDE0CF;
+  background-image:
+    radial-gradient(rgba(139, 94, 53, 0.14) 1px, transparent 1px),
+    linear-gradient(135deg, #F3E9DC 0%, #E7D5BE 55%, #DFC8AC 100%);
+  background-size: 20px 20px, 100% 100%;
+  background-attachment: fixed;
+}
+
+@layer components {
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-b from-[#7B5233] to-[#5D3B22] px-4 py-2 text-sm font-semibold text-white shadow-sm shadow-[#3C2414]/20 transition-all duration-150 hover:from-[#6B462B] hover:to-[#4B2E19] hover:shadow-md active:scale-[0.98] focus:outline-none focus:ring-2 focus:ring-[#CFA276] focus:ring-offset-1 disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .btn-bronze {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-b from-[#CFA276] to-[#B07D4F] px-4 py-2 text-sm font-semibold text-[#2A180B] shadow-sm transition-all duration-150 hover:from-[#C49566] hover:to-[#9B6B40] hover:text-white active:scale-[0.98] focus:outline-none focus:ring-2 focus:ring-[#D4A373] disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .btn-secondary {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl border border-[#DFCEBC] bg-white/95 px-4 py-2 text-sm font-medium text-[#47301E] shadow-sm transition-all duration-150 hover:border-[#C7A889] hover:bg-[#FAF6F2] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .btn-danger {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-b from-red-700 to-red-800 px-4 py-2 text-sm font-semibold text-white shadow-sm transition-all duration-150 hover:from-red-800 hover:to-red-900 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .input-field {
+    @apply w-full rounded-xl border border-[#DBC8B4] bg-white px-3.5 py-2 text-sm text-[#2A1D13] placeholder-[#9B8773] transition-all duration-150 hover:border-[#C0A282] focus:border-[#8B572E] focus:outline-none focus:ring-2 focus:ring-[#CFA276]/45;
+  }
+  .card {
+    @apply rounded-2xl border border-[#E6D6C4] bg-white/95 shadow-sm shadow-[#523520]/[0.06] transition-shadow duration-200;
+  }
+  .label-field {
+    @apply mb-1.5 block text-[11px] font-bold uppercase tracking-wider text-[#5C4330];
+  }
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+::-webkit-scrollbar-track {
+  background: #EFE4D6;
+}
+::-webkit-scrollbar-thumb {
+  background: #C4A484;
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #8B572E;
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  body,
+  .tam-canvas {
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+  .card {
+    border: none !important;
+    box-shadow: none !important;
+  }
+}

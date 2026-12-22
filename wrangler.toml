@@ -1,0 +1,18 @@
+name = "tam-warehouse"
+main = "worker/index.ts"
+compatibility_date = "2025-03-01"
+compatibility_flags = ["nodejs_compat"]
+
+[assets]
+directory = "./dist"
+binding = "ASSETS"
+not_found_handling = "single-page-application"
+run_worker_first = ["/api/*", "/uploads/*"]
+
+[vars]
+AUTH_SECRET = "tam-wms-pt-tunas-antarnusa-muda-secret-key-2026-secure"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "tam-warehouse-db"
+database_id = "GANTI_DENGAN_DATABASE_ID_DARI_WRANGLER"
