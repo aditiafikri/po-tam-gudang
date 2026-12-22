@@ -15,4 +15,4 @@ AUTH_SECRET = "tam-wms-pt-tunas-antarnusa-muda-secret-key-2026-secure"
 [[d1_databases]]
 binding = "DB"
 database_name = "tam_warehouse"
-database_id = "tam_warehouse"
+database_id = "aa89c3d2-3acd-4b7f-add5-507e761e7b29"
