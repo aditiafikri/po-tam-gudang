@@ -108,17 +108,15 @@ export function clearSessionCookie(c: Context<{ Bindings: Env }>) {
 export async function requirePerm(
   c: Context<{ Bindings: Env }>,
   permission: Permission
-): Promise<SessionUser | null> {
+): Promise<{ user: SessionUser; status: 200 } | { user: null; status: 401 | 403 }> {
   const user = await getSessionUser(c);
   if (!user) {
-    c.status(401);
-    return null;
+    return { user: null, status: 401 };
   }
   if (!hasPermission(user.role, permission)) {
-    c.status(403);
-    return null;
+    return { user: null, status: 403 };
   }
-  return user;
+  return { user, status: 200 };
 }
 
 export async function logActivityD1(

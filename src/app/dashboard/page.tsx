@@ -114,7 +114,10 @@ export default function DashboardPage() {
     try {
       const res = await fetch("/api/dashboard", { cache: "no-store" });
       if (res.ok) {
-        setData(await res.json());
+        const json = await res.json();
+        if (json && json.summary && json.charts) {
+          setData(json);
+        }
       }
     } finally {
       setLoading(false);
@@ -122,10 +125,13 @@ export default function DashboardPage() {
   };
 
   useEffect(() => {
-    loadDashboard();
+    if (user) {
+      loadDashboard();
+    }
     const timer = setInterval(() => setNow(new Date()), 1000);
     return () => clearInterval(timer);
-  }, []);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user]);
 
   const summary = data?.summary;
   const dateLabel = new Intl.DateTimeFormat("id-ID", {
@@ -361,7 +367,7 @@ export default function DashboardPage() {
                   Top sparepart yang paling sering dikeluarkan dalam 6 bulan terakhir
                 </p>
               </div>
-              {data && data.charts.topSpareparts.length > 0 ? (
+              {data?.charts?.topSpareparts && data.charts.topSpareparts.length > 0 ? (
                 <div className="h-72 w-full">
                   <ResponsiveContainer width="100%" height="100%">
                     <BarChart
@@ -411,8 +417,8 @@ export default function DashboardPage() {
 
               <div className="flex-1 space-y-3 overflow-y-auto pr-1">
                 {data &&
-                data.notifications.outOfStockItems.length === 0 &&
-                data.notifications.lowStockItems.length === 0 ? (
+                (data.notifications?.outOfStockItems?.length ?? 0) === 0 &&
+                (data.notifications?.lowStockItems?.length ?? 0) === 0 ? (
                   <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-900">
                     Semua persediaan barang berada pada kondisi aman (tidak ada peringatan stok
                     minimum atau stok habis).
@@ -477,7 +483,7 @@ export default function DashboardPage() {
                 </Link>
               </div>
               <div className="divide-y divide-[#F2E9DF]">
-                {data && data.notifications.recentStockIn.length > 0 ? (
+                {data?.notifications?.recentStockIn && data.notifications.recentStockIn.length > 0 ? (
                   data.notifications.recentStockIn.map((tx) => (
                     <div key={tx.id} className="flex items-center justify-between px-5 py-3 text-xs">
                       <div className="min-w-0">
@@ -509,7 +515,7 @@ export default function DashboardPage() {
                 </Link>
               </div>
               <div className="divide-y divide-[#F2E9DF]">
-                {data && data.notifications.recentStockOut.length > 0 ? (
+                {data?.notifications?.recentStockOut && data.notifications.recentStockOut.length > 0 ? (
                   data.notifications.recentStockOut.map((tx) => (
                     <div key={tx.id} className="flex items-center justify-between px-5 py-3 text-xs">
                       <div className="min-w-0">
@@ -547,7 +553,7 @@ export default function DashboardPage() {
               </Link>
             </div>
             <div className="divide-y divide-[#F2E9DF]">
-              {data && data.recentActivities.length > 0 ? (
+              {data?.recentActivities && data.recentActivities.length > 0 ? (
                 data.recentActivities.map((act) => (
                   <div key={act.id} className="flex flex-col justify-between gap-1 px-5 py-3 text-xs sm:flex-row sm:items-center">
                     <div>

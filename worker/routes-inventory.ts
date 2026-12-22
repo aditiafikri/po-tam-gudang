@@ -5,8 +5,8 @@ export const inventoryApp = new Hono<{ Bindings: Env }>();
 
 // ==================== DASHBOARD ====================
 inventoryApp.get("/dashboard", async (c) => {
-  const user = await requirePerm(c, "dashboard:view");
-  if (!user) return c.json({ error: "Akses ditolak." }, c.res.status as 401 | 403);
+  const { user: user, status: authStatus } = await requirePerm(c, "dashboard:view");
+  if (!user) return c.json({ error: authStatus === 401 ? "Sesi berakhir. Silakan login kembali." : "Akses ditolak." }, authStatus);
 
   const db = c.env.DB;
   const now = new Date();
@@ -146,8 +146,8 @@ inventoryApp.get("/dashboard", async (c) => {
 
 // ==================== CATEGORIES ====================
 inventoryApp.get("/categories", async (c) => {
-  const user = await requirePerm(c, "items:view");
-  if (!user) return c.json({ error: "Akses ditolak." }, c.res.status as 401 | 403);
+  const { user: user, status: authStatus } = await requirePerm(c, "items:view");
+  if (!user) return c.json({ error: authStatus === 401 ? "Sesi berakhir. Silakan login kembali." : "Akses ditolak." }, authStatus);
   const res = await c.env.DB.prepare(
     `SELECT c.*, (SELECT COUNT(*) FROM items i WHERE i.category_id = c.id AND i.is_active = 1) AS item_cnt
      FROM categories c WHERE c.is_active = 1 ORDER BY c.name ASC`
@@ -164,8 +164,8 @@ inventoryApp.get("/categories", async (c) => {
 });
 
 inventoryApp.post("/categories", async (c) => {
-  const user = await requirePerm(c, "categories:manage");
-  if (!user) return c.json({ error: "Akses ditolak." }, c.res.status as 401 | 403);
+  const { user: user, status: authStatus } = await requirePerm(c, "categories:manage");
+  if (!user) return c.json({ error: authStatus === 401 ? "Sesi berakhir. Silakan login kembali." : "Akses ditolak." }, authStatus);
   const body = await c.req.json<Record<string, unknown>>();
   const name = String(body.name || "").trim();
   if (!name) return c.json({ error: "Nama kategori wajib diisi." }, 400);
@@ -196,8 +196,8 @@ inventoryApp.post("/categories", async (c) => {
 });
 
 inventoryApp.put("/categories/:id", async (c) => {
-  const user = await requirePerm(c, "categories:manage");
-  if (!user) return c.json({ error: "Akses ditolak." }, c.res.status as 401 | 403);
+  const { user: user, status: authStatus } = await requirePerm(c, "categories:manage");
+  if (!user) return c.json({ error: authStatus === 401 ? "Sesi berakhir. Silakan login kembali." : "Akses ditolak." }, authStatus);
   const id = parseInt(c.req.param("id"), 10);
   const body = await c.req.json<Record<string, unknown>>();
   const name = String(body.name || "").trim();
@@ -212,8 +212,8 @@ inventoryApp.put("/categories/:id", async (c) => {
 });
 
 inventoryApp.delete("/categories/:id", async (c) => {
-  const user = await requirePerm(c, "categories:manage");
-  if (!user) return c.json({ error: "Akses ditolak." }, c.res.status as 401 | 403);
+  const { user: user, status: authStatus } = await requirePerm(c, "categories:manage");
+  if (!user) return c.json({ error: authStatus === 401 ? "Sesi berakhir. Silakan login kembali." : "Akses ditolak." }, authStatus);
   const id = parseInt(c.req.param("id"), 10);
   const cnt = await c.env.DB.prepare("SELECT COUNT(*) AS c FROM items WHERE category_id=? AND is_active=1").bind(id).first<{ c: number }>();
   if ((cnt?.c ?? 0) > 0) return c.json({ error: `Kategori masih digunakan oleh ${cnt?.c} barang.` }, 400);
@@ -223,8 +223,8 @@ inventoryApp.delete("/categories/:id", async (c) => {
 
 // ==================== ITEMS (REKAP BULANAN) ====================
 inventoryApp.get("/items", async (c) => {
-  const user = await requirePerm(c, "items:view");
-  if (!user) return c.json({ error: "Akses ditolak." }, c.res.status as 401 | 403);
+  const { user: user, status: authStatus } = await requirePerm(c, "items:view");
+  if (!user) return c.json({ error: authStatus === 401 ? "Sesi berakhir. Silakan login kembali." : "Akses ditolak." }, authStatus);
 
   const db = c.env.DB;
   const search = (c.req.query("search") || "").trim().toLowerCase();
@@ -324,8 +324,8 @@ inventoryApp.get("/items", async (c) => {
 });
 
 inventoryApp.post("/items", async (c) => {
-  const user = await requirePerm(c, "items:manage");
-  if (!user) return c.json({ error: "Akses ditolak." }, c.res.status as 401 | 403);
+  const { user: user, status: authStatus } = await requirePerm(c, "items:manage");
+  if (!user) return c.json({ error: authStatus === 401 ? "Sesi berakhir. Silakan login kembali." : "Akses ditolak." }, authStatus);
 
   const body = await c.req.json<Record<string, unknown>>();
   const name = String(body.name || "").trim();
@@ -358,8 +358,8 @@ inventoryApp.post("/items", async (c) => {
 });
 
 inventoryApp.get("/items/:id", async (c) => {
-  const user = await requirePerm(c, "items:view");
-  if (!user) return c.json({ error: "Akses ditolak." }, c.res.status as 401 | 403);
+  const { user: user, status: authStatus } = await requirePerm(c, "items:view");
+  if (!user) return c.json({ error: authStatus === 401 ? "Sesi berakhir. Silakan login kembali." : "Akses ditolak." }, authStatus);
   const id = parseInt(c.req.param("id"), 10);
   const it = await c.env.DB.prepare(
     `SELECT i.*, c.name AS cat_name, COALESCE(sb.quantity,0) AS qty
@@ -387,8 +387,8 @@ inventoryApp.get("/items/:id", async (c) => {
 });
 
 inventoryApp.put("/items/:id", async (c) => {
-  const user = await requirePerm(c, "items:manage");
-  if (!user) return c.json({ error: "Akses ditolak." }, c.res.status as 401 | 403);
+  const { user: user, status: authStatus } = await requirePerm(c, "items:manage");
+  if (!user) return c.json({ error: authStatus === 401 ? "Sesi berakhir. Silakan login kembali." : "Akses ditolak." }, authStatus);
   const id = parseInt(c.req.param("id"), 10);
   const body = await c.req.json<Record<string, unknown>>();
   const now = new Date().toISOString();
@@ -417,8 +417,8 @@ inventoryApp.put("/items/:id", async (c) => {
 });
 
 inventoryApp.delete("/items/:id", async (c) => {
-  const user = await requirePerm(c, "items:manage");
-  if (!user) return c.json({ error: "Akses ditolak." }, c.res.status as 401 | 403);
+  const { user: user, status: authStatus } = await requirePerm(c, "items:manage");
+  if (!user) return c.json({ error: authStatus === 401 ? "Sesi berakhir. Silakan login kembali." : "Akses ditolak." }, authStatus);
   const id = parseInt(c.req.param("id"), 10);
   await c.env.DB.prepare("UPDATE items SET is_active=0 WHERE id=?").bind(id).run();
   await logActivityD1(c.env.DB, {
@@ -431,8 +431,8 @@ inventoryApp.delete("/items/:id", async (c) => {
 
 // ==================== STOCK IN ====================
 inventoryApp.get("/stock-in", async (c) => {
-  const user = await requirePerm(c, "stock_in:view");
-  if (!user) return c.json({ error: "Akses ditolak." }, c.res.status as 401 | 403);
+  const { user: user, status: authStatus } = await requirePerm(c, "stock_in:view");
+  if (!user) return c.json({ error: authStatus === 401 ? "Sesi berakhir. Silakan login kembali." : "Akses ditolak." }, authStatus);
   const search = (c.req.query("search") || "").trim().toLowerCase();
   const categoryId = c.req.query("categoryId") || "all";
   const startDate = c.req.query("startDate") || "";
@@ -466,8 +466,8 @@ inventoryApp.get("/stock-in", async (c) => {
 });
 
 inventoryApp.post("/stock-in", async (c) => {
-  const user = await requirePerm(c, "stock_in:create");
-  if (!user) return c.json({ error: "Akses ditolak." }, c.res.status as 401 | 403);
+  const { user: user, status: authStatus } = await requirePerm(c, "stock_in:create");
+  if (!user) return c.json({ error: authStatus === 401 ? "Sesi berakhir. Silakan login kembali." : "Akses ditolak." }, authStatus);
 
   const db = c.env.DB;
   const body = await c.req.json<Record<string, unknown>>();
@@ -526,8 +526,8 @@ inventoryApp.post("/stock-in", async (c) => {
 
 // ==================== STOCK OUT ====================
 inventoryApp.get("/stock-out", async (c) => {
-  const user = await requirePerm(c, "stock_out:view");
-  if (!user) return c.json({ error: "Akses ditolak." }, c.res.status as 401 | 403);
+  const { user: user, status: authStatus } = await requirePerm(c, "stock_out:view");
+  if (!user) return c.json({ error: authStatus === 401 ? "Sesi berakhir. Silakan login kembali." : "Akses ditolak." }, authStatus);
   const search = (c.req.query("search") || "").trim().toLowerCase();
   const categoryId = c.req.query("categoryId") || "all";
   const armadaId = c.req.query("armadaId") || "all";
@@ -577,8 +577,8 @@ inventoryApp.get("/stock-out", async (c) => {
 });
 
 inventoryApp.post("/stock-out", async (c) => {
-  const user = await requirePerm(c, "stock_out:create");
-  if (!user) return c.json({ error: "Akses ditolak." }, c.res.status as 401 | 403);
+  const { user: user, status: authStatus } = await requirePerm(c, "stock_out:create");
+  if (!user) return c.json({ error: authStatus === 401 ? "Sesi berakhir. Silakan login kembali." : "Akses ditolak." }, authStatus);
 
   const db = c.env.DB;
   const body = await c.req.json<Record<string, unknown>>();
@@ -645,8 +645,8 @@ inventoryApp.post("/stock-out", async (c) => {
 
 // ==================== ARMADA ====================
 inventoryApp.get("/armada", async (c) => {
-  const user = await requirePerm(c, "employees:view");
-  if (!user) return c.json({ error: "Akses ditolak." }, c.res.status as 401 | 403);
+  const { user: user, status: authStatus } = await requirePerm(c, "employees:view");
+  if (!user) return c.json({ error: authStatus === 401 ? "Sesi berakhir. Silakan login kembali." : "Akses ditolak." }, authStatus);
   const search = (c.req.query("search") || "").trim().toLowerCase();
   const status = c.req.query("status") || "all";
   const res = await c.env.DB.prepare(
@@ -666,8 +666,8 @@ inventoryApp.get("/armada", async (c) => {
 });
 
 inventoryApp.post("/armada", async (c) => {
-  const user = await requirePerm(c, "employees:manage");
-  if (!user) return c.json({ error: "Akses ditolak." }, c.res.status as 401 | 403);
+  const { user: user, status: authStatus } = await requirePerm(c, "employees:manage");
+  if (!user) return c.json({ error: authStatus === 401 ? "Sesi berakhir. Silakan login kembali." : "Akses ditolak." }, authStatus);
   const body = await c.req.json<Record<string, unknown>>();
   const fleetName = String(body.fleetName || "").trim();
   if (!fleetName) return c.json({ error: "Nama armada wajib diisi." }, 400);
@@ -689,8 +689,8 @@ inventoryApp.post("/armada", async (c) => {
 });
 
 inventoryApp.get("/armada/:id", async (c) => {
-  const user = await requirePerm(c, "employees:view");
-  if (!user) return c.json({ error: "Akses ditolak." }, c.res.status as 401 | 403);
+  const { user: user, status: authStatus } = await requirePerm(c, "employees:view");
+  if (!user) return c.json({ error: authStatus === 401 ? "Sesi berakhir. Silakan login kembali." : "Akses ditolak." }, authStatus);
   const id = parseInt(c.req.param("id"), 10);
   const a = await c.env.DB.prepare("SELECT * FROM armada WHERE id=?").bind(id).first<Record<string, unknown>>();
   if (!a) return c.json({ error: "Armada tidak ditemukan." }, 404);
@@ -713,8 +713,8 @@ inventoryApp.get("/armada/:id", async (c) => {
 });
 
 inventoryApp.put("/armada/:id", async (c) => {
-  const user = await requirePerm(c, "employees:manage");
-  if (!user) return c.json({ error: "Akses ditolak." }, c.res.status as 401 | 403);
+  const { user: user, status: authStatus } = await requirePerm(c, "employees:manage");
+  if (!user) return c.json({ error: authStatus === 401 ? "Sesi berakhir. Silakan login kembali." : "Akses ditolak." }, authStatus);
   const id = parseInt(c.req.param("id"), 10);
   const body = await c.req.json<Record<string, unknown>>();
   const ex = await c.env.DB.prepare("SELECT * FROM armada WHERE id=?").bind(id).first<Record<string, unknown>>();
@@ -732,8 +732,8 @@ inventoryApp.put("/armada/:id", async (c) => {
 
 // ==================== SOURCES (SUMBER BARANG / SUPPLIER) ====================
 inventoryApp.get("/sources", async (c) => {
-  const user = await requirePerm(c, "sources:view");
-  if (!user) return c.json({ error: "Akses ditolak." }, c.res.status as 401 | 403);
+  const { user: user, status: authStatus } = await requirePerm(c, "sources:view");
+  if (!user) return c.json({ error: authStatus === 401 ? "Sesi berakhir. Silakan login kembali." : "Akses ditolak." }, authStatus);
   const search = (c.req.query("search") || "").trim().toLowerCase();
   const status = c.req.query("status") || "all";
   const res = await c.env.DB.prepare(
@@ -752,8 +752,8 @@ inventoryApp.get("/sources", async (c) => {
 });
 
 inventoryApp.post("/sources", async (c) => {
-  const user = await requirePerm(c, "sources:manage");
-  if (!user) return c.json({ error: "Akses ditolak." }, c.res.status as 401 | 403);
+  const { user: user, status: authStatus } = await requirePerm(c, "sources:manage");
+  if (!user) return c.json({ error: authStatus === 401 ? "Sesi berakhir. Silakan login kembali." : "Akses ditolak." }, authStatus);
   const body = await c.req.json<Record<string, unknown>>();
   const name = String(body.name || "").trim();
   const sourceType = String(body.sourceType || "").trim();
@@ -776,8 +776,8 @@ inventoryApp.post("/sources", async (c) => {
 });
 
 inventoryApp.get("/sources/:id", async (c) => {
-  const user = await requirePerm(c, "sources:view");
-  if (!user) return c.json({ error: "Akses ditolak." }, c.res.status as 401 | 403);
+  const { user: user, status: authStatus } = await requirePerm(c, "sources:view");
+  if (!user) return c.json({ error: authStatus === 401 ? "Sesi berakhir. Silakan login kembali." : "Akses ditolak." }, authStatus);
   const id = parseInt(c.req.param("id"), 10);
   const s = await c.env.DB.prepare("SELECT * FROM stock_sources WHERE id=?").bind(id).first<Record<string, unknown>>();
   if (!s) return c.json({ error: "Sumber barang tidak ditemukan." }, 404);
@@ -799,8 +799,8 @@ inventoryApp.get("/sources/:id", async (c) => {
 });
 
 inventoryApp.put("/sources/:id", async (c) => {
-  const user = await requirePerm(c, "sources:manage");
-  if (!user) return c.json({ error: "Akses ditolak." }, c.res.status as 401 | 403);
+  const { user: user, status: authStatus } = await requirePerm(c, "sources:manage");
+  if (!user) return c.json({ error: authStatus === 401 ? "Sesi berakhir. Silakan login kembali." : "Akses ditolak." }, authStatus);
   const id = parseInt(c.req.param("id"), 10);
   const body = await c.req.json<Record<string, unknown>>();
   const ex = await c.env.DB.prepare("SELECT * FROM stock_sources WHERE id=?").bind(id).first<Record<string, unknown>>();
@@ -816,8 +816,8 @@ inventoryApp.put("/sources/:id", async (c) => {
 
 // ==================== OPNAME STOK ====================
 inventoryApp.get("/opname", async (c) => {
-  const user = await requirePerm(c, "opname:view");
-  if (!user) return c.json({ error: "Akses ditolak." }, c.res.status as 401 | 403);
+  const { user: user, status: authStatus } = await requirePerm(c, "opname:view");
+  if (!user) return c.json({ error: authStatus === 401 ? "Sesi berakhir. Silakan login kembali." : "Akses ditolak." }, authStatus);
   const status = c.req.query("status") || "all";
   const res = await c.env.DB.prepare(
     `SELECT op.*, u1.full_name AS creator_name, u2.full_name AS approver_name
@@ -850,8 +850,8 @@ inventoryApp.get("/opname", async (c) => {
 });
 
 inventoryApp.post("/opname", async (c) => {
-  const user = await requirePerm(c, "opname:create");
-  if (!user) return c.json({ error: "Akses ditolak." }, c.res.status as 401 | 403);
+  const { user: user, status: authStatus } = await requirePerm(c, "opname:create");
+  if (!user) return c.json({ error: authStatus === 401 ? "Sesi berakhir. Silakan login kembali." : "Akses ditolak." }, authStatus);
   const db = c.env.DB;
   const body = await c.req.json<Record<string, unknown>>();
   const periodName = String(body.periodName || "").trim();
@@ -898,8 +898,8 @@ inventoryApp.post("/opname", async (c) => {
 });
 
 inventoryApp.get("/opname/:id", async (c) => {
-  const user = await requirePerm(c, "opname:view");
-  if (!user) return c.json({ error: "Akses ditolak." }, c.res.status as 401 | 403);
+  const { user: user, status: authStatus } = await requirePerm(c, "opname:view");
+  if (!user) return c.json({ error: authStatus === 401 ? "Sesi berakhir. Silakan login kembali." : "Akses ditolak." }, authStatus);
   const id = parseInt(c.req.param("id"), 10);
   const op = await c.env.DB.prepare(
     `SELECT op.*, u1.full_name AS creator_name, u2.full_name AS approver_name
@@ -930,8 +930,8 @@ inventoryApp.get("/opname/:id", async (c) => {
 });
 
 inventoryApp.post("/opname/:id/approve", async (c) => {
-  const user = await requirePerm(c, "opname:approve");
-  if (!user) return c.json({ error: "Akses ditolak." }, c.res.status as 401 | 403);
+  const { user: user, status: authStatus } = await requirePerm(c, "opname:approve");
+  if (!user) return c.json({ error: authStatus === 401 ? "Sesi berakhir. Silakan login kembali." : "Akses ditolak." }, authStatus);
   const db = c.env.DB;
   const id = parseInt(c.req.param("id"), 10);
   const body = await c.req.json<Record<string, unknown>>();

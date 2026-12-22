@@ -7,8 +7,8 @@ export const adminApp = new Hono<{ Bindings: Env }>();
 
 // ==================== REPORTS ====================
 adminApp.get("/reports", async (c) => {
-  const user = await requirePerm(c, "reports:view");
-  if (!user) return c.json({ error: "Akses ditolak." }, c.res.status as 401 | 403);
+  const { user: user, status: authStatus } = await requirePerm(c, "reports:view");
+  if (!user) return c.json({ error: authStatus === 401 ? "Sesi berakhir. Silakan login kembali." : "Akses ditolak." }, authStatus);
 
   const db = c.env.DB;
   const type = c.req.query("type") || "stock";
@@ -231,8 +231,8 @@ adminApp.get("/reports", async (c) => {
 
 // ==================== ACTIVITY LOGS ====================
 adminApp.get("/activity-logs", async (c) => {
-  const user = await requirePerm(c, "activity_logs:view");
-  if (!user) return c.json({ error: "Akses ditolak." }, c.res.status as 401 | 403);
+  const { user: user, status: authStatus } = await requirePerm(c, "activity_logs:view");
+  if (!user) return c.json({ error: authStatus === 401 ? "Sesi berakhir. Silakan login kembali." : "Akses ditolak." }, authStatus);
 
   const search = (c.req.query("search") || "").trim().toLowerCase();
   const moduleFilter = c.req.query("module") || "all";
@@ -292,8 +292,8 @@ adminApp.get("/company-profile", async (c) => {
 });
 
 adminApp.put("/company-profile", async (c) => {
-  const user = await requirePerm(c, "company_profile:manage");
-  if (!user) return c.json({ error: "Akses ditolak." }, c.res.status as 401 | 403);
+  const { user: user, status: authStatus } = await requirePerm(c, "company_profile:manage");
+  if (!user) return c.json({ error: authStatus === 401 ? "Sesi berakhir. Silakan login kembali." : "Akses ditolak." }, authStatus);
 
   const body = await c.req.json<Record<string, unknown>>();
   const companyName = String(body.companyName || "").trim();
@@ -334,8 +334,8 @@ adminApp.put("/company-profile", async (c) => {
 
 // ==================== USERS ====================
 adminApp.get("/users", async (c) => {
-  const user = await requirePerm(c, "users:manage");
-  if (!user) return c.json({ error: "Akses ditolak." }, c.res.status as 401 | 403);
+  const { user: user, status: authStatus } = await requirePerm(c, "users:manage");
+  if (!user) return c.json({ error: authStatus === 401 ? "Sesi berakhir. Silakan login kembali." : "Akses ditolak." }, authStatus);
   const res = await c.env.DB.prepare(
     "SELECT id, username, email, full_name, role, is_active, last_login_at, created_at FROM users ORDER BY is_active DESC, created_at ASC"
   ).all<Record<string, unknown>>();
@@ -354,8 +354,8 @@ adminApp.get("/users", async (c) => {
 });
 
 adminApp.post("/users", async (c) => {
-  const currentUser = await requirePerm(c, "users:manage");
-  if (!currentUser) return c.json({ error: "Akses ditolak." }, c.res.status as 401 | 403);
+  const { user: currentUser, status: authStatus } = await requirePerm(c, "users:manage");
+  if (!currentUser) return c.json({ error: authStatus === 401 ? "Sesi berakhir. Silakan login kembali." : "Akses ditolak." }, authStatus);
 
   const body = await c.req.json<Record<string, unknown>>();
   const username = String(body.username || "").trim().toLowerCase();
@@ -391,8 +391,8 @@ adminApp.post("/users", async (c) => {
 });
 
 adminApp.put("/users/:id", async (c) => {
-  const currentUser = await requirePerm(c, "users:manage");
-  if (!currentUser) return c.json({ error: "Akses ditolak." }, c.res.status as 401 | 403);
+  const { user: currentUser, status: authStatus } = await requirePerm(c, "users:manage");
+  if (!currentUser) return c.json({ error: authStatus === 401 ? "Sesi berakhir. Silakan login kembali." : "Akses ditolak." }, authStatus);
 
   const id = parseInt(c.req.param("id"), 10);
   if (isNaN(id)) return c.json({ error: "ID tidak valid." }, 400);
@@ -437,8 +437,8 @@ adminApp.put("/users/:id", async (c) => {
 
 // ==================== SETTINGS & BACKUP ====================
 adminApp.get("/settings", async (c) => {
-  const user = await requirePerm(c, "settings:manage");
-  if (!user) return c.json({ error: "Akses ditolak." }, c.res.status as 401 | 403);
+  const { user: user, status: authStatus } = await requirePerm(c, "settings:manage");
+  if (!user) return c.json({ error: authStatus === 401 ? "Sesi berakhir. Silakan login kembali." : "Akses ditolak." }, authStatus);
 
   const db = c.env.DB;
   const rows = await db.prepare("SELECT key, value FROM system_settings").all<{ key: string; value: string }>();
@@ -460,8 +460,8 @@ adminApp.get("/settings", async (c) => {
 });
 
 adminApp.put("/settings", async (c) => {
-  const user = await requirePerm(c, "settings:manage");
-  if (!user) return c.json({ error: "Akses ditolak." }, c.res.status as 401 | 403);
+  const { user: user, status: authStatus } = await requirePerm(c, "settings:manage");
+  if (!user) return c.json({ error: authStatus === 401 ? "Sesi berakhir. Silakan login kembali." : "Akses ditolak." }, authStatus);
 
   const body = await c.req.json<Record<string, unknown>>();
   const entries = Object.entries(body.settings || {}) as Array<[string, unknown]>;
@@ -486,8 +486,8 @@ adminApp.put("/settings", async (c) => {
 });
 
 adminApp.get("/settings/backup", async (c) => {
-  const user = await requirePerm(c, "settings:manage");
-  if (!user) return c.json({ error: "Akses ditolak." }, c.res.status as 401 | 403);
+  const { user: user, status: authStatus } = await requirePerm(c, "settings:manage");
+  if (!user) return c.json({ error: authStatus === 401 ? "Sesi berakhir. Silakan login kembali." : "Akses ditolak." }, authStatus);
 
   const db = c.env.DB;
   const all = async (t: string) => (await db.prepare(`SELECT * FROM ${t}`).all()).results || [];
