@@ -15,4 +15,4 @@ AUTH_SECRET = "tam-wms-pt-tunas-antarnusa-muda-secret-key-2026-secure"
 [[d1_databases]]
 binding = "DB"
 database_name = "tam-warehouse-db"
-database_id = "GANTI_DENGAN_DATABASE_ID_DARI_WRANGLER"
+database_id = "tam_warehouse"
