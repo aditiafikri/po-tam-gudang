@@ -1,9 +1,3 @@
--- ============================================================================
--- TAM WAREHOUSE MANAGEMENT SYSTEM — CLOUDFLARE D1 SCHEMA & INITIAL SEED
--- PT Tunas Antarnusa Muda (PO TAM)
--- Jalankan: npx wrangler d1 execute tam-warehouse-db --remote --file=database/d1_schema.sql
--- ============================================================================
-
 CREATE TABLE IF NOT EXISTS users (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   username TEXT NOT NULL UNIQUE,
@@ -226,10 +220,6 @@ CREATE TABLE IF NOT EXISTS uploaded_files (
   created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
 
--- ============================================================================
--- DATA AWAL PRODUKSI (Tanpa Dummy Barang/Transaksi)
--- ============================================================================
-
 INSERT OR IGNORE INTO company_profile (id, company_name, operational_name, logo_path, address, phone, email, website, additional_info) VALUES
 (1, 'PT Tunas Antarnusa Muda', 'PO TAM', '/logo-tam.png', 'Jl. Raya Lintas Sumatera, Pool & Workshop Pusat PO TAM', '(0761) 000-000', 'gudang@potam.co.id', 'https://potam.co.id', 'Divisi Logistik & Gudang Sparepart Armada Bus — PT Tunas Antarnusa Muda (PO TAM).');
 
@@ -243,7 +233,6 @@ INSERT OR IGNORE INTO categories (name, code_prefix, description, is_active) VAL
 ('Balon Suspensi', 'BLS', 'Air suspension / balon suspensi dan komponen angin', 1),
 ('Lahar', 'LHR', 'Bearing / lahar roda, mesin, dan transmisi', 1);
 
--- 4 Akun Awal (Kata sandi seluruh akun awal: Password123!)
 INSERT OR IGNORE INTO users (username, email, password_hash, full_name, role, is_active) VALUES
 ('superadmin', 'superadmin@potam.co.id', '$2a$10$Blaq1LB0q/Fborh5I2c9S.AzdoNq5tlCBvFrSeXBlyEHi4zmLT.ba', 'Super Admin PO TAM', 'SUPER_ADMIN', 1),
 ('admingudang', 'gudang@potam.co.id', '$2a$10$Blaq1LB0q/Fborh5I2c9S.AzdoNq5tlCBvFrSeXBlyEHi4zmLT.ba', 'Admin Gudang PO TAM', 'ADMIN_GUDANG', 1),
